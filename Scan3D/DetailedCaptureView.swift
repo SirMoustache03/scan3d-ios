@@ -95,7 +95,7 @@ struct DetailedCaptureView: View {
                 case .ready:
                     Text("Aponta para a peça, bem iluminada, e toca em Continuar.")
                         .font(.subheadline)
-                    Button("Continuar") { session.startDetecting() }
+                    Button("Continuar") { _ = session.startDetecting() }
                         .buttonStyle(.borderedProminent)
                 case .detecting:
                     Text("Ajusta a caixa à volta da peça e começa a captura.")
@@ -205,7 +205,7 @@ struct DetailedCaptureView: View {
                     }
                 }
                 resultURL = output
-                if let entity = try? await ModelEntity(contentsOf: output) {
+                if let entity = try? await Entity.load(contentsOf: output) {
                     let extents = entity.visualBounds(relativeTo: nil).extents
                     dimensionsText = String(
                         format: "%.1f × %.1f × %.1f cm",
