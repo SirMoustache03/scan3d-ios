@@ -28,9 +28,9 @@ jobs:
         run: |
           xcodebuild build \
             -project Scan3D.xcodeproj \
-            -target Scan3D \
+            -scheme Scan3D \
             -configuration Release \
-            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \

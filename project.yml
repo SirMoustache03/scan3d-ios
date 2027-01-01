@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.4.1"
-    CURRENT_PROJECT_VERSION: "6"
+    MARKETING_VERSION: "0.4.2"
+    CURRENT_PROJECT_VERSION: "7"
     TARGETED_DEVICE_FAMILY: "1"
     CODE_SIGNING_ALLOWED: "NO"
     CODE_SIGNING_REQUIRED: "NO"
@@ -33,3 +33,11 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.rodrigo.scan3d
         INFOPLIST_FILE: Scan3D/Info.plist
         GENERATE_INFOPLIST_FILE: "NO"
+
+schemes:
+  Scan3D:
+    build:
+      targets:
+        Scan3D: all
+    run:
+      config: Release

@@ -1,4 +1,4 @@
-# Scan3D v0.4.1 — protótipo iOS LiDAR
+# Scan3D v0.4.2 — protótipo iOS LiDAR
 
 Primeira versão de uma app para iPhone Pro com LiDAR que mostra a malha 3D a formar-se em tempo real sobre o objeto e exporta um STL em milímetros para abrir no Bambu Studio.
 
@@ -20,7 +20,7 @@ Primeira versão de uma app para iPhone Pro com LiDAR que mostra a malha 3D a fo
 - Ecrã de ajuda com o passo a passo dentro da app.
 - **Duas passagens para o modelo completo:** passagem 1 (cima e lados), virar a peça, passagem 2 (parte de baixo); a app alinha as duas malhas pelos centros marcados, desfaz a viragem (para a frente ou para o lado), junta-as, fecha buracos pequenos e permite ajustar rotação/altura do alinhamento antes de exportar como `Scan3D-completo-….stl`.
 
-## Limitações da v0.4.1
+## Limitações da v0.4.2
 
 - A malha LiDAR é mais grosseira do que fotogrametria/Object Capture e não tem textura.
 - A remoção da mesa é automática mas simples: pode deixar restos ou cortar bases muito planas; confirma na pré-visualização.
