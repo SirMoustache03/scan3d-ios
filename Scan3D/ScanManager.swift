@@ -59,7 +59,25 @@ final class ScanManager: NSObject, ObservableObject {
     @Published var isPaused = false
 
     @Published var showMesh = true {
-        didSet { entities.values.forEach { $0.isEnabled = showMesh } }
+        didSet { refreshMeshVisibility() }
+    }
+
+    /// Only mesh near the marked centre stays visible, so walls, floor and
+    /// the rest of the room do not cover the part being scanned.
+    private func refreshMeshVisibility() {
+        for (identifier, entity) in entities {
+            guard showMesh else {
+                entity.isEnabled = false
+                continue
+            }
+            guard let center, let anchor = anchors[identifier] else {
+                entity.isEnabled = true
+                continue
+            }
+            let column = anchor.transform.columns.3
+            let anchorPosition = SIMD3<Float>(column.x, column.y, column.z)
+            entity.isEnabled = simd_distance(anchorPosition, center) <= currentRadius + 0.20
+        }
     }
     @Published var removeTable = true
     @Published var dimensionsText: String?
@@ -98,7 +116,7 @@ final class ScanManager: NSObject, ObservableObject {
     private var lastPublishedDistance: Int?
 
     private let meshMaterial = SimpleMaterial(
-        color: UIColor.systemTeal.withAlphaComponent(0.45),
+        color: UIColor.systemTeal.withAlphaComponent(0.30),
         roughness: 0.6,
         isMetallic: false
     )
@@ -177,6 +195,7 @@ final class ScanManager: NSObject, ObservableObject {
         root.addChild(marker)
         centerMarker = marker
         updateRadiusRing(radius: currentRadius)
+        refreshMeshVisibility()
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
@@ -249,6 +268,7 @@ final class ScanManager: NSObject, ObservableObject {
     func setRadius(_ radius: Float) {
         currentRadius = radius
         updateRadiusRing(radius: radius)
+        refreshMeshVisibility()
     }
 
     func togglePause() {
@@ -770,7 +790,6 @@ final class ScanManager: NSObject, ObservableObject {
                 } else {
                     let entity = ModelEntity(mesh: mesh, materials: [meshMaterial])
                     entity.transform = Transform(matrix: anchor.transform)
-                    entity.isEnabled = showMesh
                     root.addChild(entity)
                     entities[anchor.identifier] = entity
                 }
@@ -779,6 +798,7 @@ final class ScanManager: NSObject, ObservableObject {
                 continue
             }
         }
+        refreshMeshVisibility()
         updateStats()
     }
 

@@ -13,6 +13,7 @@ struct ContentView: View {
     @State private var referenceAxis: ReferenceAxis = .length
     @State private var caliperText = ""
     @State private var showingDetailed = false
+    @State private var menusCollapsed = false
 
     enum Tab: String, CaseIterable, Identifiable {
         case scan = "Digitalizar"
@@ -33,11 +34,18 @@ struct ContentView: View {
                 .allowsHitTesting(false)
 
             VStack {
-                statusCard
+                if menusCollapsed {
+                    compactBar
+                } else {
+                    statusCard
+                }
                 Spacer()
-                controlsCard
+                if !menusCollapsed {
+                    controlsCard
+                }
             }
             .padding()
+            .animation(.easeInOut(duration: 0.25), value: menusCollapsed)
         }
         .onChange(of: radiusCentimetres) { _, newValue in
             manager.setRadius(Float(newValue / 100))
@@ -74,6 +82,28 @@ struct ContentView: View {
 
     // MARK: - Status
 
+    /// Slim bar shown while the menus are hidden, so the part stays visible.
+    private var compactBar: some View {
+        HStack(spacing: 12) {
+            Text("\(manager.coveragePercent)%")
+                .font(.headline.monospacedDigit())
+                .foregroundStyle(.teal)
+            Text(manager.guidance)
+                .font(.caption)
+                .lineLimit(2)
+            Spacer()
+            Button {
+                menusCollapsed = false
+            } label: {
+                Label("Menus", systemImage: "chevron.down.circle.fill")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .padding(10)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+    }
+
     private var statusCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
@@ -91,6 +121,13 @@ struct ContentView: View {
                 Text("cobertura")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Button {
+                    menusCollapsed = true
+                } label: {
+                    Image(systemName: "eye.slash.circle.fill")
+                        .font(.title3)
+                }
+                .accessibilityLabel("Esconder menus")
             }
 
             ProgressView(value: Double(manager.coveragePercent), total: 100)
@@ -152,6 +189,15 @@ struct ContentView: View {
 
     private var controlsCard: some View {
         VStack(spacing: 12) {
+            Button {
+                menusCollapsed = true
+            } label: {
+                Label("Esconder menus e ver a peça", systemImage: "eye.slash")
+                    .font(.caption.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+
             Picker("Secção", selection: $tab) {
                 ForEach(Tab.allCases) { tab in
                     Text(tab.rawValue).tag(tab)
