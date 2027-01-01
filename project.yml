@@ -1,0 +1,35 @@
+name: Scan3D
+options:
+  bundleIdPrefix: com.rodrigo
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.4.1"
+    CURRENT_PROJECT_VERSION: "6"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+targets:
+  Scan3D:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - Scan3D
+    info:
+      path: Scan3D/Info.plist
+      properties:
+        CFBundleDisplayName: Scan3D
+        NSCameraUsageDescription: A câmara e o LiDAR são usados para digitalizar objetos e criar modelos 3D.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIRequiredDeviceCapabilities:
+          - arkit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rodrigo.scan3d
+        INFOPLIST_FILE: Scan3D/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
