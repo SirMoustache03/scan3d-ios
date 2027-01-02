@@ -1,4 +1,4 @@
-# Scan3D v0.4.4 — protótipo iOS LiDAR
+# Scan3D v0.4.5 — protótipo iOS LiDAR
 
 Primeira versão de uma app para iPhone Pro com LiDAR que mostra a malha 3D a formar-se em tempo real sobre o objeto e exporta um STL em milímetros para abrir no Bambu Studio.
 
@@ -6,6 +6,7 @@ Primeira versão de uma app para iPhone Pro com LiDAR que mostra a malha 3D a fo
 
 - Usa ARKit Scene Reconstruction com LiDAR e desenha a malha em tempo real sobre a câmara.
 - **Scan guiado:** barra de cobertura com 8 posições à volta da peça + vista de cima, percentagem, indicações do que falta, distância ao centro e qualidade do tracking.
+- **Malha sem a mesa:** a malha visível e a exportação ignoram as superfícies que o ARKit classifica como mesa, chão, parede, teto, janela e porta, para a leitura se concentrar na peça.
 - **Menus que se escondem:** botão “Esconder menus e ver a peça” deixa só uma barra fina com cobertura e indicação; a malha visível fica limitada à zona do raio à volta do centro, sem paredes/chão a tapar a peça.
 - Marcar/apagar centro, anel laranja com o raio de exportação, pausar/continuar e mostrar/esconder a malha.
 - Botão **Foto** para guardar fotografias de referência durante o scan.
@@ -21,7 +22,7 @@ Primeira versão de uma app para iPhone Pro com LiDAR que mostra a malha 3D a fo
 - Ecrã de ajuda com o passo a passo dentro da app.
 - **Duas passagens para o modelo completo:** passagem 1 (cima e lados), virar a peça, passagem 2 (parte de baixo); a app alinha as duas malhas pelos centros marcados, desfaz a viragem (para a frente ou para o lado), junta-as, fecha buracos pequenos e permite ajustar rotação/altura do alinhamento antes de exportar como `Scan3D-completo-….stl`.
 
-## Limitações da v0.4.4
+## Limitações da v0.4.5
 
 - A malha LiDAR é mais grosseira do que fotogrametria/Object Capture e não tem textura.
 - A remoção da mesa é automática mas simples: pode deixar restos ou cortar bases muito planas; confirma na pré-visualização.

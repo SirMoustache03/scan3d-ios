@@ -337,9 +337,17 @@ final class ScanManager: NSObject, ObservableObject {
                 worldPoint(local, transform: anchor.transform)
             }
             let indices = extractIndices(from: anchor)
+            let classifications = extractClassifications(from: anchor)
             guard indices.count % 3 == 0 else { continue }
 
             for offset in stride(from: 0, to: indices.count, by: 3) {
+                if removeTable {
+                    let face = offset / 3
+                    if classifications.indices.contains(face),
+                       isRoomSurface(classifications[face]) {
+                        continue
+                    }
+                }
                 let i0 = Int(indices[offset])
                 let i1 = Int(indices[offset + 1])
                 let i2 = Int(indices[offset + 2])
@@ -890,8 +898,22 @@ final class ScanManager: NSObject, ObservableObject {
         descriptor.name = "lidar-mesh"
         descriptor.positions = MeshBuffers.Positions(extractVertices(from: anchor))
         descriptor.normals = MeshBuffers.Normals(extractNormals(from: anchor))
-        descriptor.primitives = .triangles(extractIndices(from: anchor))
+        descriptor.primitives = .triangles(visibleIndices(from: anchor))
         return try MeshResource.generate(from: [descriptor])
+    }
+
+    /// Indices for display, with table/floor/wall faces removed so the
+    /// mesh shows the part instead of the room around it.
+    private func visibleIndices(from anchor: ARMeshAnchor) -> [UInt32] {
+        let indices = extractIndices(from: anchor)
+        let classifications = extractClassifications(from: anchor)
+        guard classifications.count * 3 == indices.count else { return indices }
+        var result: [UInt32] = []
+        result.reserveCapacity(indices.count)
+        for face in classifications.indices where !isRoomSurface(classifications[face]) {
+            result.append(contentsOf: indices[(face * 3)..<(face * 3 + 3)])
+        }
+        return result
     }
 
     private func extractVertices(from anchor: ARMeshAnchor) -> [SIMD3<Float>] {
@@ -934,6 +956,27 @@ final class ScanManager: NSObject, ObservableObject {
         }
 
         return result
+    }
+
+    /// Per-face classification from ARKit (table, floor, wall, ...).
+    /// The part itself usually comes back as `.none`.
+    private func extractClassifications(from anchor: ARMeshAnchor) -> [ARMeshClassification] {
+        guard let source = anchor.geometry.classification else { return [] }
+        let pointer = source.buffer.contents().advanced(by: source.offset)
+        return (0..<source.count).map { index in
+            let raw = pointer.loadUnaligned(fromByteOffset: index * source.stride, as: UInt8.self)
+            return ARMeshClassification(rawValue: Int(raw)) ?? .none
+        }
+    }
+
+    /// Surfaces that are the room, not the part.
+    private func isRoomSurface(_ classification: ARMeshClassification) -> Bool {
+        switch classification {
+        case .floor, .table, .wall, .ceiling, .window, .door:
+            return true
+        default:
+            return false
+        }
     }
 
     private func worldPoint(_ local: SIMD3<Float>, transform: simd_float4x4) -> SIMD3<Float> {
